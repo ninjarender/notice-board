@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дошка оголошень</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="logo">📋 Дошка оголошень</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <form class="search-form" method="GET" action="/">
+        <input
+          type="text"
+          name="search"
+          value="<%= search %>"
+          placeholder="Шукати оголошення..."
+          class="input"
+        >
+        <input type="hidden" name="sort" value="<%= sort %>">
+        <button type="submit" class="btn btn-primary">Знайти</button>
+      </form>
+
+      <div class="toolbar-right">
+        <form method="GET" action="/" class="sort-form">
+          <input type="hidden" name="search" value="<%= search %>">
+          <select name="sort" class="select" onchange="this.form.submit()">
+            <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Новіші спочатку</option>
+            <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>>Старіші спочатку</option>
+          </select>
+        </form>
+        <a href="/announcements" class="btn btn-success">+ Додати оголошення</a>
+      </div>
+    </div>
+
+    <% if (announcements.length === 0) { %>
+      <div class="empty-state">
+        <p>Оголошень не знайдено</p>
+      </div>
+    <% } else { %>
+      <div class="cards-grid">
+        <% announcements.forEach(ann => { %>
+          <%
+            const categoryMap = {
+              sale: { label: 'Продаж', emoji: '📦' },
+              service: { label: 'Послуги', emoji: '🔧' },
+              job: { label: 'Робота', emoji: '💼' },
+              other: { label: 'Інше', emoji: '📌' },
+            };
+            const cat = categoryMap[ann.category] || { label: ann.category, emoji: '📌' };
+            const shortDesc = ann.description.length > 100
+              ? ann.description.substring(0, 100) + '...'
+              : ann.description;
+            const date = new Date(ann.createdAt).toLocaleDateString('uk-UA', {
+              day: 'numeric', month: 'long', year: 'numeric'
+            });
+          %>
+          <div class="card">
+            <div class="card-header">
+              <span class="badge badge-<%= ann.category %>"><%= cat.emoji %> <%= cat.label %></span>
+              <span class="card-date"><%= date %></span>
+            </div>
+            <h2 class="card-title"><%= ann.title %></h2>
+            <p class="card-desc"><%= shortDesc %></p>
+            <div class="card-footer">
+              <span class="card-price"><%= ann.price.toLocaleString('uk-UA') %> грн</span>
+              <a href="/announcements/<%= ann.id %>" class="btn btn-outline">Детальніше</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <nav class="pagination">
+          <% if (currentPage > 1) { %>
+            <a href="/?page=<%= currentPage - 1 %>&search=<%= search %>&sort=<%= sort %>" class="page-btn">← Попередня</a>
+          <% } else { %>
+            <span class="page-btn page-btn--disabled">← Попередня</span>
+          <% } %>
+
+          <div class="page-numbers">
+            <% for (let i = 1; i <= totalPages; i++) { %>
+              <% if (i === currentPage) { %>
+                <span class="page-num page-num--active"><%= i %></span>
+              <% } else { %>
+                <a href="/?page=<%= i %>&search=<%= search %>&sort=<%= sort %>" class="page-num"><%= i %></a>
+              <% } %>
+            <% } %>
+          </div>
+
+          <% if (currentPage < totalPages) { %>
+            <a href="/?page=<%= currentPage + 1 %>&search=<%= search %>&sort=<%= sort %>" class="page-btn">Наступна →</a>
+          <% } else { %>
+            <span class="page-btn page-btn--disabled">Наступна →</span>
+          <% } %>
+        </nav>
+      <% } %>
+    <% } %>
+  </main>
+</body>
+</html>
